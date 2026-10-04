@@ -3,7 +3,7 @@ apply plugin: 'com.android.application'
 android {
 	ndkVersion "$ndk_version"
 	defaultConfig {
-		applicationId 'net.minetest.minetest'
+		applicationId 'me.voltual.nb'
 		minSdkVersion 21
 		compileSdk = 34
 		targetSdkVersion 35
@@ -18,33 +18,46 @@ android {
 	// load properties
 	Properties props = new Properties()
 	def propfile = file('../local.properties')
-	if (propfile.exists())
+	if (propfile.exists()) {
 		props.load(new FileInputStream(propfile))
+	}
+	def keystorePropsFile = rootProject.file('keystore.properties')
+	if (keystorePropsFile.exists()) {
+		props.load(new FileInputStream(keystorePropsFile))
+	}
 
-	if (props.getProperty('keystore') != null) {
-		signingConfigs {
-			release {
-				storeFile file(props['keystore'])
-				storePassword props['keystore.password']
-				keyAlias props['key']
-				keyPassword props['key.password']
-			}
-		}
-
-		buildTypes {
-			release {
-				minifyEnabled true
-				signingConfig signingConfigs.release
-			}
+	signingConfigs {
+		release {
+			def ksPath = System.getenv('KEYSTORE_PATH') ?: props.getProperty('storeFile') ?: props.getProperty('keystore') ?: 'tag_keystore.p12'
+			storeFile file(ksPath)
+			storePassword System.getenv('KEYSTORE_PASSWORD') ?: props.getProperty('storePassword') ?: props.getProperty('keystore.password')
+			keyAlias System.getenv('KEY_ALIAS') ?: props.getProperty('keyAlias') ?: props.getProperty('key')
+			keyPassword System.getenv('KEY_PASSWORD') ?: props.getProperty('keyPassword') ?: props.getProperty('key.password')
 		}
 	}
 
-	// for multiple APKs
+	buildTypes {
+		release {
+			minifyEnabled true
+			signingConfig signingConfigs.release
+			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+		}
+	}
+
 	splits {
-		abi {
-			enable true
-			reset()
-			include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+    abi {
+        enable true
+        reset()
+        include 'arm64-v8a', 'armeabi-v7a'
+        universalApk false
+    }
+}
+
+	packagingOptions {
+		resources {
+			excludes += [
+					'/META-INF/DEPENDENCIES'
+			]
 		}
 	}
 
@@ -87,6 +100,10 @@ tasks.register("prepareAssets") {
 		copy {
 			from "${projRoot}/minetest.conf.example", "${projRoot}/README.md" into assetsFolder
 		}
+		// add：minetest.conf
+		copy {
+			from "${projRoot}/minetest.conf" into assetsFolder
+		}
 		copy {
 			from "${projRoot}/doc/lgpl-2.1.txt" into assetsFolder
 		}
@@ -104,6 +121,14 @@ tasks.register("prepareAssets") {
 		}
 		copy {
 			from "${projRoot}/textures/base/pack" into "${assetsFolder}/textures/base/pack"
+		}
+		// add：Unofficial-Faithful32x-Luanti 材质包
+		copy {
+			from "${projRoot}/textures/Unofficial-Faithful32x-Luanti" into "${assetsFolder}/textures/Unofficial-Faithful32x-Luanti"
+		}
+		// add：mineclonia 游戏
+		copy {
+			from "${projRoot}/games/mineclonia" into "${assetsFolder}/games/mineclonia"
 		}
 		copy {
 			from "${localeFolder}" into "${assetsFolder}/locale"
@@ -127,7 +152,18 @@ clean {
 	delete file("src/main/assets/assets.zip")
 }
 
+configurations.all {
+    resolutionStrategy {
+        force 'androidx.annotation:annotation-jvm:1.8.2'
+        force 'androidx.annotation:annotation:1.8.2'
+    }
+}
+
 dependencies {
 	implementation project(':native')
 	implementation 'androidx.appcompat:appcompat:1.7.1'
+	implementation 'org.apache.ftpserver:ftpserver-core:1.2.1'
+	implementation 'org.apache.ftpserver:ftplet-api:1.2.1'
+	implementation 'org.apache.mina:mina-core:2.2.5'
+	implementation 'com.google.crypto.tink:tink-android:1.20.0'
 }
