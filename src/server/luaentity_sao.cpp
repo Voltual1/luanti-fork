@@ -1,7 +1,7 @@
 // Luanti
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (C) 2010-2013 celeron55, Perttu Ahola <celeron55@gmail.com>
-// Copyright (C) 2013-2020 Minetest core developers & community
+// Copyright (C) 2013-2020 Luanti core developers & community
 
 #include "luaentity_sao.h"
 #include "AnimSpec.h"
@@ -156,7 +156,7 @@ void LuaEntitySAO::step(float dtime, bool send_recommended)
 	}
 
 	// If attached, check that our parent is still there. If it isn't, detach.
-	if (m_attachment_parent_id && !getParent()) {
+	if (m_attachment.parent_id && !getParent()) {
 		// This is handled when objects are removed from the map
 		warningstream << "LuaEntitySAO::step() " << m_init_name << " at " << m_last_sent_position << ", id=" << m_id <<
 			" is attached to nonexistent parent. This is a bug." << std::endl;
@@ -277,11 +277,13 @@ std::string LuaEntitySAO::getClientInitializationData(u16 protocol_version)
 		if (anim.state != TrackAnimation::State::STOPPED)
 			append_message(generateUpdateAnimationCommand(track));
 	}
+	if (m_sprite_animation)
+		append_message(generateSetSpriteCommand(*m_sprite_animation));
 	for (const auto &bone_override : m_bone_override) {
 		append_message(generateUpdateBoneOverrideCommand(
 			bone_override.first, bone_override.second));
 	}
-	append_message(generateUpdateAttachmentCommand());
+	append_message(generateUpdateAttachmentCommand(protocol_version));
 
 	for (const auto &id : getAttachmentChildIds()) {
 		if (ServerActiveObject *obj = m_env->getActiveObject(id)) {
@@ -494,29 +496,12 @@ std::string LuaEntitySAO::generateSetTextureModCommand() const
 	return os.str();
 }
 
-std::string LuaEntitySAO::generateSetSpriteCommand(v2s16 p, u16 num_frames,
-	f32 framelength, bool select_horiz_by_yawpitch)
-{
-	std::ostringstream os(std::ios::binary);
-	// command
-	writeU8(os, AO_CMD_SET_SPRITE);
-	// parameters
-	writeV2S16(os, p);
-	writeU16(os, num_frames);
-	writeF32(os, framelength);
-	writeU8(os, select_horiz_by_yawpitch);
-	return os.str();
-}
-
 void LuaEntitySAO::setSprite(v2s16 p, int num_frames, float framelength,
 		bool select_horiz_by_yawpitch)
 {
-	std::string str = generateSetSpriteCommand(
-		p,
-		num_frames,
-		framelength,
-		select_horiz_by_yawpitch
-	);
+	m_sprite_animation = SpriteAnimation{p, static_cast<u16>(num_frames),
+		framelength, select_horiz_by_yawpitch};
+	std::string str = generateSetSpriteCommand(*m_sprite_animation);
 	// create message and add to list
 	m_messages_out.emplace(getId(), true, str);
 }
