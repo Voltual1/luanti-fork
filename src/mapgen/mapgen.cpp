@@ -35,6 +35,7 @@
 #include "mapgen_farlands.h"
 #include "mapgen_backrooms.h"
 #include "mapgen_layered.h"
+#include "mapgen_glt.h"
 #include "cavegen.h"
 #include "dungeongen.h"
 
@@ -90,6 +91,7 @@ static MapgenDesc g_reg_mapgens[] = {
 	{"farlands",   true},
 	{"backrooms",  true},
 	{"layered",    true},
+	{"glt",        true},
 };
 
 static_assert(
@@ -176,6 +178,8 @@ Mapgen *Mapgen::createMapgen(MapgenType mgtype, MapgenParams *params,
 		return new MapgenBackrooms((MapgenBackroomsParams *)params, emerge);
 	case MAPGEN_LAYERED:
 		return new MapgenLayered((MapgenLayeredParams *)params, emerge);
+	case MAPGEN_GLT:
+		return new MapgenGLT((MapgenGLTParams *)params, emerge);	
 	default:
 		return nullptr;
 	}
@@ -213,6 +217,8 @@ MapgenParams *Mapgen::createMapgenParams(MapgenType mgtype)
 		return new MapgenBackroomsParams;
 	case MAPGEN_LAYERED:
 		return new MapgenLayeredParams;
+	case MAPGEN_GLT:
+		return new MapgenGLTParams;	
 	default:
 		return nullptr;
 	}
