@@ -1210,7 +1210,7 @@ fixed_map_seed (Fixed map seed) string
 #    Creating a world in the main menu will override this.
 #    Current mapgens in a highly unstable state:
 #    -    The optional floatlands of v7 (disabled by default).
-mg_name (Mapgen name) enum v7 v7,valleys,carpathian,v5,flat,fractal,singlenode,v6,arg,skygrid,glitch,farlands,backrooms,layered,glt
+mg_name (Mapgen name) enum v7 v7,valleys,carpathian,v5,flat,fractal,singlenode,v6
 
 #    Water surface level of the world.
 water_level (Water level) int 1 -31000 31000
@@ -1922,6 +1922,85 @@ mgvalleys_np_inter_valley_slope (Valley slope) noise_params_2d 0.5, 0.5, (128, 1
 #    3D noise that determines number of dungeons per mapchunk.
 mgvalleys_np_dungeons (Dungeon noise) noise_params_3d 0.9, 0.5, (500, 500, 500), 0, 2, 0.8, 2.0
 
+#    3D noise that determines number of dungeons per mapchunk.
+mgvalleys_np_dungeons (Dungeon noise) noise_params_3d 0.9, 0.5, (500, 500, 500), 0, 2, 0.8, 2.0
+
+[*Mapgen GLT]
+
+#    Height of each megastructure stratum layer in nodes.
+mgglt_layer_height (Stratum layer height) int 512 128 4096
+
+#    Thickness of the stratum shell floor at the base of each layer.
+mgglt_shell_thickness (Stratum shell floor thickness) int 16 4 64
+
+#    Horizontal margin shrinkage step per stratum layer (pyramid geometry).
+mgglt_shrink_step (Pyramid margin shrink step) int 1024 128 8192
+
+#    Horizontal spacing between mega support pillars in nodes.
+mgglt_pillar_spacing (Mega pillar spacing) int 192 64 512
+
+#    Radius of the mega support pillars in nodes.
+mgglt_pillar_radius (Mega pillar radius) int 8 4 32
+
+#    Horizontal cell size for structure placement grid in nodes.
+mgglt_cell_size (Structure grid cell size) int 96 32 256
+
+#    Controls width of underground tunnels, smaller value creates wider tunnels.
+mgglt_cave_width (Cave width) float 0.09
+
+#    Y of upper limit of underground large caves.
+mgglt_large_cave_depth (Large cave depth) int -33 -31000 0
+
+#    Minimum limit of random number of small caves per mapchunk.
+mgglt_small_cave_num_min (Small cave minimum number) int 0 0 256
+
+#    Maximum limit of random number of small caves per mapchunk.
+mgglt_small_cave_num_max (Small cave maximum number) int 0 0 256
+
+#    Minimum limit of random number of large caves per mapchunk.
+mgglt_large_cave_num_min (Large cave minimum number) int 0 0 64
+
+#    Maximum limit of random number of large caves per mapchunk.
+mgglt_large_cave_num_max (Large cave maximum number) int 2 0 64
+
+#    Proportion of large caves that contain liquid.
+mgglt_large_cave_flooded (Large cave proportion flooded) float 0.5 0.0 1.0
+
+#    Y-level of cavern upper limit.
+mgglt_cavern_limit (Cavern limit) int -256 -31000 0
+
+#    Y-distance over which caverns expand to full size.
+mgglt_cavern_taper (Cavern taper) int 256 0 32767
+
+#    Defines full size of caverns, smaller values create larger caverns.
+mgglt_cavern_threshold (Cavern threshold) float 0.7
+
+#    Lower Y limit of dungeons.
+mgglt_dungeon_ymin (Dungeon minimum Y) int -31000 -31000 0
+
+#    Upper Y limit of dungeons.
+mgglt_dungeon_ymax (Dungeon maximum Y) int 0 -31000 0
+
+[**Noises]
+
+#    Variation of biome filler depth.
+mgglt_np_filler_depth (Filler depth noise) noise_params_2d 0, 1.2, (150, 150, 150), 261, 3, 0.7, 2.0, eased
+
+#    Noise determining urban macro zoning.
+mgglt_np_zone_select (Macro zone selector noise) noise_params_2d 0, 1, (512, 512, 512), 71120, 3, 0.5, 2.0, eased
+
+#    First of two 3D noises that together define tunnels.
+mgglt_np_cave1 (Cave1 noise) noise_params_3d 0, 12, (61, 61, 61), 52534, 3, 0.5, 2.0
+
+#    Second of two 3D noises that together define tunnels.
+mgglt_np_cave2 (Cave2 noise) noise_params_3d 0, 12, (67, 67, 67), 10325, 3, 0.5, 2.0
+
+#    3D noise defining giant caverns.
+mgglt_np_cavern (Cavern noise) noise_params_3d 0, 1, (384, 128, 384), 723, 5, 0.63, 2.0
+
+#    3D noise that determines number of dungeons per mapchunk.
+mgglt_np_dungeons (Dungeon noise) noise_params_3d 0.9, 0.5, (500, 500, 500), 0, 2, 0.8, 2.0
+
 
 [Advanced]
 
@@ -2565,79 +2644,3 @@ show_technical_names (Show technical names) bool false
 
 #    Controlled by a checkbox in the settings menu.
 show_advanced (Show advanced settings) bool false
-
-[*Mapgen GLT]
-
-#    Height of each megastructure stratum layer in nodes.
-mgglt_layer_height (Stratum layer height) int 512 128 4096
-
-#    Thickness of the stratum shell floor at the base of each layer.
-mgglt_shell_thickness (Stratum shell floor thickness) int 16 4 64
-
-#    Horizontal margin shrinkage step per stratum layer (pyramid geometry).
-mgglt_shrink_step (Pyramid margin shrink step) int 1024 128 8192
-
-#    Horizontal spacing between mega support pillars in nodes.
-mgglt_pillar_spacing (Mega pillar spacing) int 192 64 512
-
-#    Radius of the mega support pillars in nodes.
-mgglt_pillar_radius (Mega pillar radius) int 8 4 32
-
-#    Horizontal cell size for structure placement grid in nodes.
-mgglt_cell_size (Structure grid cell size) int 96 32 256
-
-#    Controls width of underground tunnels, smaller value creates wider tunnels.
-mgglt_cave_width (Cave width) float 0.09
-
-#    Y of upper limit of underground large caves.
-mgglt_large_cave_depth (Large cave depth) int -33 -31000 0
-
-#    Minimum limit of random number of small caves per mapchunk.
-mgglt_small_cave_num_min (Small cave minimum number) int 0 0 256
-
-#    Maximum limit of random number of small caves per mapchunk.
-mgglt_small_cave_num_max (Small cave maximum number) int 0 0 256
-
-#    Minimum limit of random number of large caves per mapchunk.
-mgglt_large_cave_num_min (Large cave minimum number) int 0 0 64
-
-#    Maximum limit of random number of large caves per mapchunk.
-mgglt_large_cave_num_max (Large cave maximum number) int 2 0 64
-
-#    Proportion of large caves that contain liquid.
-mgglt_large_cave_flooded (Large cave proportion flooded) float 0.5 0.0 1.0
-
-#    Y-level of cavern upper limit.
-mgglt_cavern_limit (Cavern limit) int -256 -31000 0
-
-#    Y-distance over which caverns expand to full size.
-mgglt_cavern_taper (Cavern taper) int 256 0 32767
-
-#    Defines full size of caverns, smaller values create larger caverns.
-mgglt_cavern_threshold (Cavern threshold) float 0.7
-
-#    Lower Y limit of dungeons.
-mgglt_dungeon_ymin (Dungeon minimum Y) int -31000 -31000 0
-
-#    Upper Y limit of dungeons.
-mgglt_dungeon_ymax (Dungeon maximum Y) int 0 -31000 0
-
-[**Noises]
-
-#    Variation of biome filler depth.
-mgglt_np_filler_depth (Filler depth noise) noise_params_2d 0, 1.2, (150, 150, 150), 261, 3, 0.7, 2.0, eased
-
-#    Noise determining urban macro zoning.
-mgglt_np_zone_select (Macro zone selector noise) noise_params_2d 0, 1, (512, 512, 512), 71120, 3, 0.5, 2.0, eased
-
-#    First of two 3D noises that together define tunnels.
-mgglt_np_cave1 (Cave1 noise) noise_params_3d 0, 12, (61, 61, 61), 52534, 3, 0.5, 2.0
-
-#    Second of two 3D noises that together define tunnels.
-mgglt_np_cave2 (Cave2 noise) noise_params_3d 0, 12, (67, 67, 67), 10325, 3, 0.5, 2.0
-
-#    3D noise defining giant caverns.
-mgglt_np_cavern (Cavern noise) noise_params_3d 0, 1, (384, 128, 384), 723, 5, 0.63, 2.0
-
-#    3D noise that determines number of dungeons per mapchunk.
-mgglt_np_dungeons (Dungeon noise) noise_params_3d 0.9, 0.5, (500, 500, 500), 0, 2, 0.8, 2.0
