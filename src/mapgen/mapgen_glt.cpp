@@ -51,6 +51,7 @@ void MapgenGLTParams::readParams(const Settings *settings)
 	settings->getS16NoEx("mgglt_pillar_radius",   pillar_radius);
 	settings->getS16NoEx("mgglt_cell_size",       cell_size);
 
+settings->getU16NoEx("mgglt_cell_chance", cell_chance);
 	settings->getFloatNoEx("mgglt_cave_width",         cave_width);
 	settings->getS16NoEx("mgglt_large_cave_depth",     large_cave_depth);
 	settings->getU16NoEx("mgglt_small_cave_num_min",   small_cave_num_min);
@@ -81,6 +82,7 @@ void MapgenGLTParams::writeParams(Settings *settings) const
 	settings->setS16("mgglt_pillar_radius",   pillar_radius);
 	settings->setS16("mgglt_cell_size",       cell_size);
 
+settings->setU16("mgglt_cell_chance", cell_chance);
 	settings->setFloat("mgglt_cave_width",         cave_width);
 	settings->setS16("mgglt_large_cave_depth",     large_cave_depth);
 	settings->setU16("mgglt_small_cave_num_min",   small_cave_num_min);
@@ -104,12 +106,14 @@ void MapgenGLTParams::writeParams(Settings *settings) const
 
 void MapgenGLTParams::setDefaultSettings(Settings *settings)
 {
+settings->setDefault("mgglt_cell_chance", "85");
 }
 
 MapgenGLT::MapgenGLT(MapgenGLTParams *params, EmergeParams *emerge)
 	: MapgenBasic(MAPGEN_GLT, params, emerge)
 {
 	spflags            = params->spflags;
+	cell_chance = params->cell_chance;
 	layer_height       = params->layer_height;
 	shell_thickness    = params->shell_thickness;
 	shrink_step        = params->shrink_step;
@@ -168,41 +172,30 @@ MapgenGLT::~MapgenGLT()
 
 void MapgenGLT::loadSchematics()
 {
-	struct ConfigItem {
+		struct Config {
 		const char *filename;
 		v3s16 size;
 		s16 anchor_y;
 		bool force_place;
+		u32 weight;
 	};
 
-	static const ConfigItem configs[] = {
-		{ "glt_street_avenue.mts",               v3s16(32, 45, 96),   22, false },
-		{ "glt_train_station.mts",               v3s16(48, 24, 96),   3,  true  },
-		{ "glt_waterway_avenue.mts",             v3s16(96, 80, 96),   1,  false },
-		{ "glt_housing_complex.mts",             v3s16(128, 96, 128), 1,  false },
-		{ "glt_food_production_facility.mts",    v3s16(64, 42, 112),  1,  true  },
-		{ "glt_temple.mts",                      v3s16(160, 90, 64),  1,  false },
-		{ "glt_comm_tower.mts",                  v3s16(64, 82, 64),   1,  false },
-		{ "glt_comm_tower_pillar.mts",           v3s16(56, 82, 56),   1,  false },
-		{ "glt_comm_tower_elevator.mts",         v3s16(52, 86, 44),   1,  false },
-		{ "glt_inclined_elevator.mts",           v3s16(64, 96, 80),   1,  false },
-		{ "glt_stratum_shell_facility.mts",      v3s16(64, 40, 96),   1,  true  },
-		{ "glt_great_chasm.mts",                 v3s16(64, 60, 96),   1,  true  },
-		{ "glt_ground_power_plant.mts",          v3s16(48, 32, 64),   1,  true  },
-		{ "glt_airbase.mts",                     v3s16(64, 45, 96),   1,  false },
-		{ "glt_crater_battlefield.mts",          v3s16(96, 60, 96),   1,  true  },
-		{ "glt_nuclear_submarine.mts",           v3s16(48, 38, 112),  1,  false },
-		{ "glt_city_stratum_base.mts",           v3s16(96, 110, 96),  1,  false },
-		{ "glt_pipe_facility.mts",               v3s16(96, 64, 96),   1,  true  },
-		{ "glt_refueling_station.mts",           v3s16(64, 72, 64),   1,  false },
-		{ "glt_wind_farm.mts",                   v3s16(96, 45, 96),   1,  false },
-		{ "glt_moonlit_ruins.mts",               v3s16(64, 72, 64),   1,  false },
-		{ "glt_pillar_field_tank.mts",           v3s16(96, 72, 96),   1,  false },
-		{ "glt_mysterious_object.mts",           v3s16(48, 45, 48),   1,  false },
-		{ "glt_humanoid_weapon.mts",             v3s16(48, 80, 48),   1,  false },
-		{ "glt_city_ruins_block.mts",            v3s16(64, 64, 64),   1,  false },
+	const Config configs[] = {
+		{ "glt_city_ruins_block.mts",   v3s16(64, 64, 64),   1, false, 30 }, // 高频基础街区
+		{ "glt_city_stratum_base.mts",  v3s16(96, 110, 96),  1, false, 20 }, // 高频阶层基座
+		{ "glt_pipe_facility.mts",      v3s16(96, 64, 96),   1, true,  18 }, // 常见管线设施
+		{ "glt_pillar_field_tank.mts",  v3s16(96, 72, 96),   1, false, 12 },
+		{ "glt_refueling_station.mts",  v3s16(64, 72, 64),   1, false, 10 },
+		{ "glt_wind_farm.mts",          v3s16(96, 45, 96),   1, false, 8  },
+		{ "glt_moonlit_ruins.mts",      v3s16(64, 72, 64),   1, false, 8  },
+		{ "glt_crater_battlefield.mts", v3s16(96, 60, 96),   1, true,  6  },
+		{ "glt_airbase.mts",            v3s16(64, 45, 96),   1, false, 5  },
+		{ "glt_nuclear_submarine.mts",  v3s16(48, 38, 112),  1, false, 3  }, // 稀有奇观
+		{ "glt_mysterious_object.mts",  v3s16(48, 45, 48),   1, false, 3  },
+		{ "glt_humanoid_weapon.mts",    v3s16(48, 80, 48),   1, false, 2  }, // 极稀有
 	};
 
+	m_total_weight = 0;
 	std::string base_path = porting::getDataPath("builtin" DIR_DELIM "glt_schems" DIR_DELIM);
 
 	for (const auto &cfg : configs) {
@@ -211,11 +204,13 @@ void MapgenGLT::loadSchematics()
 		def.size = cfg.size;
 		def.anchor_y = cfg.anchor_y;
 		def.force_place = cfg.force_place;
+		def.weight = cfg.weight;
 
 		std::string full_path = base_path + cfg.filename;
 		auto schem = new Schematic();
 		if (schem->loadSchematicFromFile(full_path, ndef)) {
 			def.schem = schem;
+			m_total_weight += def.weight;
 		} else {
 			delete schem;
 			def.schem = nullptr;
@@ -295,20 +290,32 @@ void MapgenGLT::makeChunk(BlockMakeData *data)
 
 void MapgenGLT::placeMegastructure(s32 cell_x, s16 layer, s32 cell_z, u32 cell_seed)
 {
-	if (m_schems.empty()) return;
+	if (m_schems.empty() || m_total_weight == 0) return;
 
-	u32 idx = cell_seed % m_schems.size();
-	const auto &def = m_schems[idx];
-	if (!def.schem) return;
+	u32 roll = cell_seed % m_total_weight;
+	u32 accum = 0;
+	const GLTSchematicDef *selected = nullptr;
+
+	for (const auto &def : m_schems) {
+		if (!def.schem) continue;
+		accum += def.weight;
+		if (roll < accum) {
+			selected = &def;
+			break;
+		}
+	}
+	if (!selected) return;
 
 	v3s16 pos;
-	pos.X = cell_x * cell_size;
-	pos.Z = cell_z * cell_size;
-	pos.Y = layer * layer_height + shell_thickness - def.anchor_y;
+	// 添加轻微随机偏移，打破过于死板的棋盘感
+	s32 jitter_x = (s32)((cell_seed >> 8) % 9) - 4;
+	s32 jitter_z = (s32)((cell_seed >> 12) % 9) - 4;
+	pos.X = cell_x * cell_size + jitter_x;
+	pos.Z = cell_z * cell_size + jitter_z;
+	pos.Y = layer * layer_height + shell_thickness - selected->anchor_y;
 
 	Rotation rot = (Rotation)((cell_seed >> 4) % 4);
-
-	def.schem->blitToVManip(vm, pos, rot, def.force_place);
+	selected->schem->blitToVManip(vm, pos, rot, selected->force_place);
 }
 
 s16 MapgenGLT::generateTerrain()
@@ -410,16 +417,16 @@ s16 MapgenGLT::generateTerrain()
 				if (!isInsidePyramid(layer, center_x, center_z))
 					continue;
 
-				// 避开通天立柱中心点
+								// 缩小避让范围，让建筑可以紧贴通天立柱生长，增强压迫感
 				s32 p_cx = std::abs(center_x % pillar_spacing);
 				s32 p_cz = std::abs(center_z % pillar_spacing);
-				if (p_cx < pillar_radius + 16 || p_cx > pillar_spacing - pillar_radius - 16)
+				if (p_cx < pillar_radius + 2 || p_cx > pillar_spacing - pillar_radius - 2)
 					continue;
-				if (p_cz < pillar_radius + 16 || p_cz > pillar_spacing - pillar_radius - 16)
+				if (p_cz < pillar_radius + 2 || p_cz > pillar_spacing - pillar_radius - 2)
 					continue;
 
 				u32 cell_seed = getBlockSeed2(v3s16(cx, layer, cz), seed);
-				if ((cell_seed % 3) == 0) { // 33% 概率刷新特大型结构建筑
+				if ((cell_seed % 100) < cell_chance) { // 默认 85% 密集填充
 					placeMegastructure(cx, layer, cz, cell_seed);
 				}
 			}

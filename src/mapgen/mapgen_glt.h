@@ -12,12 +12,13 @@ class Schematic;
 
 struct MapgenGLTParams : public MapgenParams
 {
-	s16 layer_height = 512;
+	s16 layer_height = 256;
 	s16 shell_thickness = 16;
 	s16 shrink_step = 1024;
 	s16 pillar_spacing = 192;
 	s16 pillar_radius = 8;
-	s16 cell_size = 96;
+	s16 cell_size = 64;
+	u16 cell_chance = 85; // 每个网格生成建筑的概率百分比 (0-100)
 
 	float cave_width = 0.09f;
 	s16 large_cave_depth = -33;
@@ -52,6 +53,7 @@ struct GLTSchematicDef {
 	v3s16 size;
 	s16 anchor_y;
 	bool force_place;
+	u32 weight = 10; // 权重值，越大出现越频繁
 	Schematic *schem = nullptr;
 };
 
@@ -74,6 +76,9 @@ private:
 	s16 pillar_spacing;
 	s16 pillar_radius;
 	s16 cell_size;
+	
+	u16 cell_chance;
+	u32 m_total_weight = 0;
 
 	content_t c_shell_wall;
 	content_t c_shell_floor;

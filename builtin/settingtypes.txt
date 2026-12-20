@@ -1928,7 +1928,7 @@ mgvalleys_np_dungeons (Dungeon noise) noise_params_3d 0.9, 0.5, (500, 500, 500),
 [*Mapgen GLT]
 
 #    Height of each megastructure stratum layer in nodes.
-mgglt_layer_height (Stratum layer height) int 512 128 4096
+mgglt_layer_height (Stratum layer height) int 256 128 4096
 
 #    Thickness of the stratum shell floor at the base of each layer.
 mgglt_shell_thickness (Stratum shell floor thickness) int 16 4 64
@@ -1943,7 +1943,10 @@ mgglt_pillar_spacing (Mega pillar spacing) int 192 64 512
 mgglt_pillar_radius (Mega pillar radius) int 8 4 32
 
 #    Horizontal cell size for structure placement grid in nodes.
-mgglt_cell_size (Structure grid cell size) int 96 32 256
+mgglt_cell_size (Structure grid cell size) int 64 32 256
+
+#    Percentage chance (0-100) of spawning a structure in each grid cell.
+mgglt_cell_chance (Structure spawn chance) int 85 0 100
 
 #    Controls width of underground tunnels, smaller value creates wider tunnels.
 mgglt_cave_width (Cave width) float 0.09
