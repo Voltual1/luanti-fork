@@ -4,6 +4,7 @@ add_subdirectory(common)
 add_subdirectory(emerge)
 add_subdirectory(fstk)
 add_subdirectory(game)
+add_subdirectory(glt_schems)
 add_subdirectory(mainmenu)
 add_subdirectory(pause_menu)
 add_subdirectory(profiler)
@@ -16,6 +17,7 @@ set(BUILTIN_SRCS
 	${BUILTIN_EMERGE_SRCS}
 	${BUILTIN_FSTK_SRCS}
 	${BUILTIN_GAME_SRCS}
+	${BUILTIN_GLT_SCHEMS_SRCS}
 	${BUILTIN_MAINMENU_SRCS}
 	${BUILTIN_PAUSE_MENU_SRCS}
 	${BUILTIN_PROFILER_SRCS}
