@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+class Schematic;
+
 struct MapgenGLTParams : public MapgenParams
 {
 	s16 layer_height = 512;
